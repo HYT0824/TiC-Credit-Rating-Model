@@ -14,11 +14,12 @@ file2 = pd.read_csv(data_dir / 'file2_quarterly_debt.csv')
 file1['Date'] = pd.to_datetime(file1['Date'])
 file2['Quarter_End'] = pd.to_datetime(file2['Quarter_End'])
 
-# Calculate Quarterly Default Barrier D = Short-Term + Long-Term (or Total Debt)
+# Use Total Debt when nonzero; otherwise estimate D from debt components.
+has_total_debt = file2['Total_Debt'].fillna(0) != 0
 file2['D'] = np.where(
-    file2['Short_Term_Debt'] + 0.5*file2['Long_Term_Debt'] > 0,
-    file2['Short_Term_Debt'] + 0.5*file2['Long_Term_Debt'],
-    file2['Total_Debt']
+    has_total_debt,
+    file2['Total_Debt'].fillna(0),
+    file2['Short_Term_Debt'].fillna(0) + 0.5 * file2['Long_Term_Debt'].fillna(0)
 )
 
 # Sort by date as required by merge_asof
@@ -47,4 +48,3 @@ first_two_per_ticker = (
 )
 
 print(first_two_per_ticker.to_string(index=False))
-
